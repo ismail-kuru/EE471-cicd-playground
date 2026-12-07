@@ -1,3 +1,4 @@
+<!-- This is a bug fix -->
 # EE471 CI/CD Playground
 
 The Django polls app from the official Django tutorial (parts 1-7), used to practice CI/CD
