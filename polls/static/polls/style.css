@@ -5,3 +5,9 @@ li a {
 body {
     background: white url("images/background.png") no-repeat;
 }
+
+.version {
+    margin-top: 2em;
+    color: #555;
+    font-size: 0.9em;
+}

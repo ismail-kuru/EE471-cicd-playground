@@ -1,5 +1,6 @@
 import datetime
 
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -102,6 +103,16 @@ class QuestionIndexViewTests(TestCase):
             response.context["latest_question_list"],
             [question2, question1],
         )
+
+
+class AppVersionTests(TestCase):
+    def test_index_shows_the_version(self):
+        """
+        The index page shows the version written in the VERSION file.
+        """
+        version = (settings.BASE_DIR / "VERSION").read_text().strip()
+        response = self.client.get(reverse("polls:index"))
+        self.assertContains(response, f"Version {version}")
 
 
 class QuestionDetailViewTests(TestCase):
