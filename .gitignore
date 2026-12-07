@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+
+# The local database holds test data and the admin password hash
+db.sqlite3
+
+# Node.js (semantic-release)
+node_modules/
+
+# macOS
+.DS_Store
