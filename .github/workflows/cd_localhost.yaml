@@ -1,0 +1,76 @@
+name: CD Localhost
+
+# Deploy after every successful run of the versioning workflow on main, so the app on this
+# machine always runs the latest released code.
+on:
+  workflow_run:
+    workflows: ["CI Semantic Versioning"]
+    types: [completed]
+    branches: [main]
+
+env:
+  PORT: "8000"
+
+jobs:
+  deploy:
+    # workflow_run also fires when the versioning workflow fails; deploy only on success.
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: self-hosted
+    steps:
+      # The app runs from its own folder, not from the runner's work folder, which the runner
+      # cleans before every job (that would delete the virtual environment and the database).
+      - name: Choose the app folder
+        run: echo "APP_DIR=$HOME/apps/EE471-cicd-playground" >> "$GITHUB_ENV"
+
+      - name: Pull the latest code
+        run: |
+          mkdir -p "$(dirname "$APP_DIR")"
+          if [ -d "$APP_DIR/.git" ]; then
+            git -C "$APP_DIR" pull --ff-only
+          else
+            git clone "https://github.com/${{ github.repository }}.git" "$APP_DIR"
+          fi
+          echo "Deploying version $(cat "$APP_DIR/VERSION")"
+
+      - name: Install the dependencies
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          [ -d .venv ] || python3.12 -m venv .venv
+          .venv/bin/pip install --quiet --upgrade pip
+          .venv/bin/pip install --quiet -r requirements.txt
+          .venv/bin/python manage.py migrate --noinput
+
+      - name: Stop the running instance
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          if [ -f app.pid ] && kill "$(cat app.pid)" 2>/dev/null; then
+            echo "Stopped the old instance (PID $(cat app.pid))"
+          else
+            echo "No instance was running"
+          fi
+          rm -f app.pid
+          # Wait until the port is free again.
+          for _ in $(seq 1 20); do lsof -ti "tcp:$PORT" -sTCP:LISTEN >/dev/null || break; sleep 0.5; done
+
+      - name: Start the new version in the background
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          # The runner kills every process a job started when the job ends; an empty tracking
+          # id lets the server keep running after this job has finished.
+          RUNNER_TRACKING_ID: ""
+        run: |
+          nohup .venv/bin/python manage.py runserver "127.0.0.1:$PORT" --noreload > app.log 2>&1 &
+          echo $! > app.pid
+          echo "Started version $(cat VERSION) with PID $(cat app.pid)"
+
+      - name: Check that the app answers
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fs "http://127.0.0.1:$PORT/polls/" > /dev/null; then
+              echo "Version $(cat VERSION) is live on http://127.0.0.1:$PORT/polls/"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "The app did not start:"; cat app.log; exit 1
