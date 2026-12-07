@@ -1,0 +1,35 @@
+name: CI Tests
+
+# CI Linting checks how the code is written; this workflow checks what it does.
+# It runs on every pull request into main (when it is opened and on every new push to it).
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip  # reuse the downloaded packages between runs
+
+      - name: Install the dependencies
+        run: pip install -r requirements.txt
+
+      # Settings, URLs, models and admin are loaded and checked for mistakes.
+      - name: Check the Django project
+        run: python manage.py check
+
+      # Fails if a model was changed without its migration file.
+      - name: Check that no migration is missing
+        run: python manage.py makemigrations --check --dry-run
+
+      # polls/tests.py, on a fresh test database; any failing test fails the pull request.
+      - name: Run the tests
+        run: python manage.py test polls --verbosity 2
