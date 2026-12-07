@@ -1,0 +1,32 @@
+name: CI Linting
+
+# Runs on every pull request into main (when it is opened and on every new push to it).
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff and pre-commit
+        run: pip install ruff==0.17.6 pre-commit==4.7.0
+
+      - name: Lint with ruff
+        run: ruff check --output-format=github .
+
+      - name: Check the formatting with ruff
+        run: ruff format --check --diff .
+
+      # The same hooks as on the developer's machine, on every file, so a commit made
+      # without them (git commit --no-verify) is still caught here.
+      - name: Run pre-commit on all files
+        run: pre-commit run --all-files --show-diff-on-failure
