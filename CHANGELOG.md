@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0](https://github.com/ismail-kuru/EE471-cicd-playground/compare/v1.0.1...v1.1.0) (2026-12-07)
+
+### Features
+
+* README file changed feature ([cc4f341](https://github.com/ismail-kuru/EE471-cicd-playground/commit/cc4f3413824329ee269621d82a374edba8981564))
+
 ## [1.0.1](https://github.com/ismail-kuru/EE471-cicd-playground/compare/v1.0.0...v1.0.1) (2026-12-07)
 
 ### Bug Fixes
