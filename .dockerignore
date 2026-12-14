@@ -1,0 +1,3 @@
+# Dockerfile.agent copies nothing from the repository; keep the build context empty
+# so .env, .venv and the database are never sent to Docker.
+*

@@ -1,0 +1,19 @@
+# The official OpenClaw image plus the tools the agent needs to work on this Django repository:
+# a Python virtual environment with pip (Django tests, ruff, pre-commit) and the GitHub CLI
+# (pull requests). Nothing from the repository is copied into the image.
+ARG OPENCLAW_IMAGE=ghcr.io/openclaw/openclaw:latest
+FROM ${OPENCLAW_IMAGE}
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3-venv python3-pip gh \
+    && rm -rf /var/lib/apt/lists/*
+
+# git authenticates to github.com with the fine-grained GITHUB_TOKEN from the environment at the
+# moment it pushes; the token is never written to disk. gh reads GITHUB_TOKEN by itself.
+RUN git config --system credential.https://github.com.helper \
+        '!f() { test "$1" = get && echo username=x-access-token && echo "password=$GITHUB_TOKEN"; }; f' \
+    && git config --system user.name "OpenClaw agent" \
+    && git config --system user.email "openclaw-agent@users.noreply.github.com"
+
+USER node

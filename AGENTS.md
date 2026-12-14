@@ -3,14 +3,39 @@
 This repository (`EE471-cicd-playground`) is the Django polls sandbox used for EE 471 Week 12.
 
 ## Environment & Tooling
-- Python 3.12 virtual environment (on host): `.venv/bin/python`
-- Django test command: `python manage.py test polls` (or `.venv/bin/python manage.py test polls`)
-- Linting & formatting: `ruff check .`, `ruff format --check .`, and `pre-commit run --all-files`
+- You run in Linux inside the OpenClaw container. The repository's `.venv` belongs to the macOS
+  host and does not work here; never use or change it.
+- Your Python environment: `V=/home/node/.openclaw/venvs/playground` (Django, ruff, pre-commit).
+- Tests: `$V/bin/python manage.py test` (all apps) or `$V/bin/python manage.py test polls`.
+- Linting and formatting: `$V/bin/pre-commit run --all-files` (ruff check and ruff format).
+- GitHub: `git` and `gh` are already authenticated through the `GITHUB_TOKEN` environment variable.
+  The token can only reach this repository. Never print it, pass it on the command line, or write it
+  to a file.
+- Commands outside a small allow-list (for example `git push`, `gh`, `rm`, `curl`, `pip install`)
+  wait for the owner's approval in Discord. Run one command at a time, so each approval shows
+  exactly what will run.
 
 ## Safety & Git Rules
 - Never read, print, or commit `.env` or secret tokens.
-- Never push directly to `main`; always work on feature branches (e.g. `feat/...`) and open a pull request.
-- Follow conventional commits (`feat: ...`, `fix: ...`, `chore: ...`).
+- Never push to `main`; the branch only accepts pull requests that pass "CI Linting".
+- Never force-push, rewrite history, or delete branches.
+- Follow Conventional Commits: `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`, `chore: ...`.
+  The commit type decides the next version (semantic-release).
+
+## Working as a junior developer
+When you are asked to change the code:
+1. Start from an up-to-date main: `git switch main`, `git pull`, then `git switch -c <type>/<name>`.
+2. Make the change and add or update unit tests for it.
+3. Run `$V/bin/pre-commit run --all-files` and `$V/bin/python manage.py test`; fix every failure
+   before committing.
+4. Commit with a Conventional Commit message, then `git push -u origin <branch>`.
+5. Open the pull request with `gh pr create --base main --title "<commit title>" --body "<what and why,
+   how it was tested>"` and reply with its link.
+6. For review comments, read them with `gh pr view <number> --comments`, fix them on the same branch,
+   run the checks again, commit, push and reply in the pull request.
+7. Never merge your own pull request; the owner reviews and merges it.
+8. After a merge, report the released version from `gh release view --json tagName` or the
+   `VERSION` file on main.
 
 ## Morning Briefing
 When asked for the morning briefing (by a person or by the "Morning briefing" cron job):

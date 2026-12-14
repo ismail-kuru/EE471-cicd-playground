@@ -7,6 +7,8 @@ on:
 
 jobs:
   lint:
+    # The check name that the main branch ruleset requires.
+    name: CI Linting
     runs-on: ubuntu-latest
     steps:
       - name: Check out the code
