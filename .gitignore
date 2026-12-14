@@ -10,3 +10,10 @@ node_modules/
 
 # macOS
 .DS_Store
+
+# OpenClaw & local secrets
+.env
+.env.*
+!.env.example
+.openclaw-state/
+.openclaw-secrets/
