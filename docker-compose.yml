@@ -1,6 +1,12 @@
 services:
   openclaw-gateway:
-    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:latest}
+    # The official image plus Python tools and the GitHub CLI (see Dockerfile.agent).
+    image: ee471-openclaw-agent:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+      args:
+        OPENCLAW_IMAGE: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:latest}
     container_name: openclaw-gateway
     env_file:
       - path: .env
@@ -60,7 +66,7 @@ services:
       start_period: 20s
 
   openclaw-cli:
-    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:latest}
+    image: ee471-openclaw-agent:latest
     network_mode: "service:openclaw-gateway"
     pid: "service:openclaw-gateway"
     env_file:
