@@ -139,19 +139,16 @@ class QuestionDetailViewTests(TestCase):
 
 class HelloViewTests(TestCase):
     def test_hello_with_name(self):
-        url = reverse("polls:hello")
-        response = self.client.get(url, {"name": "Ali"})
+        response = self.client.get("/api/hello/", {"name": "Ali"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"message": "Hello, Ali!"})
 
     def test_hello_without_name(self):
-        url = reverse("polls:hello")
-        response = self.client.get(url)
+        response = self.client.get("/api/hello/")
         self.assertEqual(response.status_code, 400)
         self.assertIn("error", response.json())
 
     def test_hello_with_whitespace_only_name(self):
-        url = reverse("polls:hello")
-        response = self.client.get(url, {"name": "   "})
+        response = self.client.get("/api/hello/", {"name": "   "})
         self.assertEqual(response.status_code, 400)
         self.assertIn("error", response.json())
