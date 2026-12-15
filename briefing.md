@@ -15,7 +15,7 @@ to the EE471 Discord server every weekday morning.
 | Delivery | `announce` to Discord, `channel:1582001419555311648` (#genel of the EE471 server) |
 | Tools | `web_fetch` only (the job cannot run shell commands or write files) |
 | Timeout | 300 seconds |
-| Model | the agent's default: `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, fallback `openrouter/meta/muse-ember-1.1:free` |
+| Model | the agent's default: `openrouter/meta/muse-ember-1.1:free` |
 
 Run it once by hand:
 

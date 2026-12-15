@@ -8,6 +8,10 @@ services:
       args:
         OPENCLAW_IMAGE: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:latest}
     container_name: openclaw-gateway
+    # The container has no IPv6. Without this, Node.js also gets IPv6 addresses, gives up on a slow
+    # IPv4 connection early and the agent's web_fetch fails.
+    dns_opt:
+      - no-aaaa
     env_file:
       - path: .env
         required: false
