@@ -149,3 +149,9 @@ class HelloViewTests(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 400)
         self.assertIn("error", response.json())
+
+    def test_hello_with_whitespace_only_name(self):
+        url = reverse("polls:hello")
+        response = self.client.get(url, {"name": "   "})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("error", response.json())
