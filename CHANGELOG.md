@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.1.0](https://github.com/ismail-kuru/EE471-cicd-playground/compare/v2.0.0...v2.1.0) (2026-12-15)
+
+### Features
+
+* add GET /api/hello/ endpoint ([d8a1eec](https://github.com/ismail-kuru/EE471-cicd-playground/commit/d8a1eeca28c1316d8a8c5494dad374061443868f))
+
+### Bug Fixes
+
+* return 400 for whitespace-only name in hello endpoint ([123bfcb](https://github.com/ismail-kuru/EE471-cicd-playground/commit/123bfcb49306b81cca67672e44436dbc27a77550))
+
 ## [2.0.0](https://github.com/ismail-kuru/EE471-cicd-playground/compare/v1.1.0...v2.0.0) (2026-12-07)
 
 ### ⚠ BREAKING CHANGES
